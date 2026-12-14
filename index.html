@@ -1,319 +1,1352 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Мой киноархив</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Киноархив">
+<title>Мой киноархив</title>
+<style>
+:root{
+  --bg:#0b0e14; --bg2:#11151f; --card:#171c29; --card2:#1e2536;
+  --text:#f2f4f8; --muted:#9aa5b8; --line:#2a3247;
+  --accent:#ffb340; --accent2:#ff8a3d; --blue:#4da3ff; --red:#ff5d6c; --green:#3ddc97;
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.4}
+a{color:var(--blue)}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font:inherit;color:var(--text);background:var(--bg2);
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:76px}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.hidden{display:none!important}
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+/* ---------- Auth ---------- */
+.auth-wrap{min-height:100dvh;display:flex;align-items:center;justify-content:center;
+  padding:24px 18px calc(24px + env(safe-area-inset-bottom))}
+.auth-card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);
+  border-radius:22px;padding:30px 24px 24px}
+.auth-logo{font-size:52px;text-align:center;line-height:1}
+.auth-title{text-align:center;font-size:26px;font-weight:800;margin:12px 0 4px}
+.auth-sub{text-align:center;color:var(--muted);font-size:14px;margin:0 0 8px}
+.auth-hint{background:var(--bg2);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;font-size:13px;color:var(--muted);margin-top:18px}
+.auth-hint b{color:var(--text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:12px 20px;border-radius:14px;font-weight:700;font-size:16px;
+  background:var(--card2);color:var(--text);border:1px solid var(--line);text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1a1206;border:none;width:100%}
+.btn-block{width:100%}
+.btn-danger{background:rgba(255,93,108,.14);color:var(--red);border-color:rgba(255,93,108,.4)}
+.btn-small{min-height:40px;padding:8px 14px;font-size:14px;border-radius:11px}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.auth-toggle{display:block;width:100%;text-align:center;margin-top:16px;color:var(--blue);
+  font-size:15px;padding:10px}
+.form-error{background:rgba(255,93,108,.13);border:1px solid rgba(255,93,108,.45);color:#ffb3ba;
+  border-radius:12px;padding:12px 14px;font-size:14px;margin-top:16px;white-space:pre-wrap}
+.form-ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.45);color:#a7f0d2;
+  border-radius:12px;padding:12px 14px;font-size:14px;margin-top:16px}
 
-    body {
-      margin: 0;
-      background: #10131a;
-      color: #fff;
-      font-family: Arial, sans-serif;
-    }
+/* ---------- Layout ---------- */
+.app{max-width:1100px;margin:0 auto;padding:0 14px calc(96px + env(safe-area-inset-bottom))}
+header.top{position:sticky;top:0;z-index:30;background:rgba(11,14,20,.92);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  padding:calc(10px + env(safe-area-inset-top)) 0 10px;border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;gap:10px}
+.top-title{font-size:21px;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:44px;height:44px;border-radius:13px;background:var(--card);border:1px solid var(--line);
+  display:inline-flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.search-row{margin-top:10px;position:relative}
+.search-row input{padding-left:42px;border-radius:14px}
+.search-row .s-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.filter-banner{display:flex;align-items:center;gap:10px;margin-top:10px;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;font-size:15px}
+.filter-banner span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{padding-top:16px}
+.section-head{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+.section-head h2{font-size:20px;margin:0;flex:1}
+.count-badge{color:var(--muted);font-size:14px}
+.cloud-hint{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;font-size:13px;color:var(--muted);margin-bottom:16px}
+.cloud-hint b{color:var(--text)}
 
-    header {
-      padding: 22px 16px 12px;
-    }
+/* ---------- Cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;display:flex;flex-direction:column}
+.thumb{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,#232c42,#141a28);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ph{font-size:44px;font-weight:800;color:rgba(255,255,255,.35)}
+.star-btn{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;
+  background:rgba(8,10,16,.65);color:#c8d0df;font-size:20px;display:flex;align-items:center;justify-content:center}
+.star-btn.on{color:var(--accent)}
+.card-body{padding:11px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card-title{font-weight:700;font-size:15px;line-height:1.3;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.card-source{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-desc{font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.rating{color:var(--accent);font-size:14px;letter-spacing:2px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--card2);
+  border:1px solid var(--line);color:var(--muted);max-width:100%;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.chip.actor{color:#bcd7ff;border-color:rgba(77,163,255,.4)}
+.card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.act{min-height:38px;padding:7px 11px;border-radius:10px;background:var(--card2);
+  border:1px solid var(--line);font-size:13px;font-weight:600;display:inline-flex;
+  align-items:center;gap:5px;text-decoration:none;color:var(--text)}
+.act.open{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1a1206;border:none}
+.act.danger{color:var(--red)}
+.act:active{transform:scale(.96)}
 
-    h1 {
-      font-size: 25px;
-      margin: 0 0 8px;
-    }
+/* ---------- Categories / actors ---------- */
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 14px 12px;display:flex;flex-direction:column;gap:8px;text-align:left;width:100%}
+.tile-photo{width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--card2);
+  display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:var(--muted)}
+.tile-name{font-weight:700;font-size:16px;word-break:break-word}
+.tile-count{color:var(--muted);font-size:13px}
+.tile-actions{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+.cat-dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
 
-    p {
-      color: #b8bdca;
-    }
+/* ---------- Bottom nav / FAB ---------- */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(15,19,29,.96);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);
+  display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;
+  border-radius:12px;color:var(--muted);font-size:11px;font-weight:600;min-height:52px;justify-content:center}
+.nav-btn .n-ico{font-size:21px;line-height:1}
+.nav-btn.active{color:var(--accent);background:rgba(255,179,64,.1)}
+.fab{position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:41;
+  width:60px;height:60px;border-radius:50%;font-size:30px;font-weight:700;color:#1a1206;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+.fab:active{transform:scale(.94)}
 
-    input {
-      width: 100%;
-      padding: 14px;
-      border: 1px solid #414653;
-      border-radius: 12px;
-      background: #202531;
-      color: white;
-      font-size: 16px;
-    }
+/* ---------- Modal ---------- */
+.modal-back{position:fixed;inset:0;z-index:60;background:rgba(4,6,10,.72);
+  display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.modal-back{align-items:center;padding:20px}}
+.modal{background:var(--bg2);border:1px solid var(--line);width:100%;max-width:640px;
+  max-height:94dvh;overflow-y:auto;border-radius:22px 22px 0 0;
+  padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal{border-radius:22px}}
+.modal-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.modal-head h3{margin:0;font-size:19px;flex:1}
+.check-chips{display:flex;flex-wrap:wrap;gap:8px}
+.check-chip{position:relative;margin:0;display:inline-block}
+.check-chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.check-chip span{display:inline-flex;align-items:center;min-height:42px;padding:9px 15px;
+  border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14.5px;font-weight:600}
+.check-chip input:checked+span{background:rgba(255,179,64,.16);border-color:var(--accent);color:var(--accent)}
+.check-chip input:focus-visible+span{outline:2px solid var(--blue)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.switch-row{display:flex;align-items:center;gap:12px;margin-top:16px;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.switch-row span{flex:1;font-weight:600}
+.switch-row input{width:26px;height:26px;accent-color:var(--accent);flex:none}
+.file-preview{margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.file-preview img{width:100%;max-height:220px;object-fit:cover;display:block}
+.modal-actions{display:flex;gap:10px;margin-top:22px}
+.modal-actions .btn{flex:1}
+.hint-text{font-size:12.5px;color:var(--muted);margin-top:6px}
 
-    main {
-      padding: 12px 16px;
-    }
-
-    #gallery {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .actor {
-      background: #202531;
-      border-radius: 14px;
-      overflow: hidden;
-      cursor: pointer;
-    }
-
-    .actor img {
-      display: block;
-      width: 100%;
-      height: 190px;
-      object-fit: cover;
-      background: #343947;
-    }
-
-    .actor div {
-      padding: 12px;
-      font-weight: bold;
-    }
-
-    button {
-      border: 0;
-      border-radius: 10px;
-      padding: 12px;
-      background: #303747;
-      color: white;
-      font-size: 15px;
-      cursor: pointer;
-    }
-
-    .movie {
-      display: block;
-      margin: 10px 0;
-      padding: 14px;
-      background: #202531;
-      color: #8fc5ff;
-      border-radius: 10px;
-      text-decoration: none;
-    }
-
-    #detail {
-      display: none;
-    }
-
-    #portrait {
-      width: 100%;
-      max-height: 360px;
-      object-fit: cover;
-      border-radius: 14px;
-    }
-
-    .back {
-      margin: 8px 0 18px;
-    }
-
-    #empty {
-      display: none;
-      color: #b8bdca;
-    }
-
-    @media (min-width: 700px) {
-      #gallery {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-
-      .actor img {
-        height: 250px;
-      }
-    }
-  </style>
+/* ---------- States ---------- */
+.empty{text-align:center;color:var(--muted);padding:56px 20px}
+.empty .e-ico{font-size:52px;display:block;margin-bottom:12px}
+.empty p{margin:4px 0}
+.loading{text-align:center;color:var(--muted);padding:60px 20px}
+.spinner{width:40px;height:40px;border-radius:50%;border:4px solid var(--line);
+  border-top-color:var(--accent);margin:0 auto 16px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);z-index:80;
+  bottom:calc(104px + env(safe-area-inset-bottom));background:#232c42;color:var(--text);
+  border:1px solid var(--line);border-radius:14px;padding:13px 18px;font-size:15px;font-weight:600;
+  max-width:calc(100vw - 32px);text-align:center;opacity:0;pointer-events:none;transition:.25s;
+  box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#3a1d24;border-color:rgba(255,93,108,.5)}
+.menu-sheet{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.menu-sheet .btn{justify-content:flex-start}
+.user-email{color:var(--muted);font-size:14px;word-break:break-all}
+</style>
 </head>
-
 <body>
-  <header>
-    <h1>🎬 Мой киноархив</h1>
-    <p id="subtitle">Выбери актёра, чтобы увидеть его фильмы</p>
-    <input
-      id="search"
-      type="search"
-      placeholder="🔎 Найти актёра..."
-      autocomplete="off"
-    >
-  </header>
 
-  <main>
-    <section id="gallery">
-      <article class="actor" data-actor="0">
-        <img
-          src="https://commons.wikimedia.org/wiki/Special:FilePath/Leonardo_DiCaprio_2014.jpg"
-          alt="Леонардо ДиКаприо"
-        >
-        <div>Леонардо ДиКаприо</div>
-      </article>
+<!-- ======== Экран входа ======== -->
+<div id="authScreen" class="auth-wrap hidden">
+  <div class="auth-card">
+    <div class="auth-logo">🎬</div>
+    <h1 class="auth-title">Мой киноархив</h1>
+    <p class="auth-sub" id="authSub">Войдите, чтобы открыть свой архив</p>
+    <form id="authForm" novalidate>
+      <label for="authEmail">Почта</label>
+      <input id="authEmail" type="email" autocomplete="email" inputmode="email"
+             placeholder="you@example.com" required>
+      <label for="authPassword">Пароль</label>
+      <input id="authPassword" type="password" autocomplete="current-password"
+             placeholder="Ваш пароль" required>
+      <div id="authError" class="form-error hidden"></div>
+      <div id="authOk" class="form-ok hidden"></div>
+      <div style="height:18px"></div>
+      <button type="submit" class="btn btn-primary" id="authSubmit">Войти</button>
+    </form>
+    <button type="button" class="auth-toggle" id="authToggle">Нет аккаунта? Зарегистрироваться</button>
+    <div class="auth-hint">
+      🔒 <b>Архив закрытый: карточки и фото видны только после входа в ваш аккаунт.</b>
+      Посторонние по ссылке увидят только этот экран входа.<br><br>
+      ☁️ Архив хранится в облаке. <b>Можно заходить с любого телефона по этой же ссылке, почтой и паролем</b> —
+      все видео, категории и актёры будут на месте.<br><br>
+      📱 Чтобы архив был как приложение на iPhone: откройте эту страницу в Safari и нажмите
+      <b>«Поделиться» → «На экран „Домой“»</b>.
+    </div>
+  </div>
+</div>
 
-      <article class="actor" data-actor="1">
-        <img
-          src="https://commons.wikimedia.org/wiki/Special:FilePath/Brad_Pitt_2019_by_Gage_Skidmore.jpg"
-          alt="Брэд Питт"
-        >
-        <div>Брэд Питт</div>
-      </article>
+<!-- ======== Приложение ======== -->
+<div id="appScreen" class="hidden">
+  <div class="app">
+    <header class="top">
+      <div class="top-row">
+        <div class="top-title">🎬 Мой киноархив</div>
+        <button class="icon-btn" id="exportBtn" title="Скачать резервную копию" aria-label="Скачать резервную копию">⬇️</button>
+        <button class="icon-btn" id="menuBtn" title="Меню" aria-label="Меню">☰</button>
+      </div>
+      <div class="search-row" id="searchRow">
+        <span class="s-ico">🔍</span>
+        <input id="searchInput" type="search" placeholder="Поиск: название, актёр, тег…"
+               autocomplete="off" enterkeyhint="search">
+      </div>
+      <div id="filterBanner" class="filter-banner hidden">
+        <span id="filterBannerText"></span>
+        <button class="btn btn-small" id="filterClearBtn">✕ Сбросить</button>
+      </div>
+    </header>
+    <main id="main"></main>
+  </div>
 
-      <article class="actor" data-actor="2">
-        <img
-          src="https://commons.wikimedia.org/wiki/Special:FilePath/Tom_Hanks_by_Gage_Skidmore.jpg"
-          alt="Том Хэнкс"
-        >
-        <div>Том Хэнкс</div>
-      </article>
+  <button class="fab" id="addBtn" aria-label="Добавить">＋</button>
 
-      <article class="actor" data-actor="3">
-        <img
-          src="https://commons.wikimedia.org/wiki/Special:FilePath/Keanu_Reeves_%28Berlin_Film_Festival_2023%29_%28cropped%29.jpg"
-          alt="Киану Ривз"
-        >
-        <div>Киану Ривз</div>
-      </article>
-    </section>
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-btn" data-view="inbox"><span class="n-ico">📥</span>Входящие</button>
+    <button class="nav-btn" data-view="all"><span class="n-ico">🎞️</span>Все видео</button>
+    <button class="nav-btn" data-view="categories"><span class="n-ico">🗂️</span>Категории</button>
+    <button class="nav-btn" data-view="actors"><span class="n-ico">⭐</span>Актёры</button>
+    <button class="nav-btn" data-view="favorites"><span class="n-ico">❤️</span>Избранное</button>
+  </nav>
+</div>
 
-    <p id="empty">Актёры не найдены.</p>
+<div id="modalRoot"></div>
+<div id="toast" class="toast" role="status"></div>
 
-    <section id="detail">
-      <button class="back" id="back">← Все актёры</button>
-      <img id="portrait" alt="Фото актёра">
-      <h2 id="name"></h2>
-      <div id="films"></div>
-    </section>
-  </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+/* ======== Настройки подключения (заполняются при публикации) ======== */
+const SUPABASE_URL = "https://lbfqmrnglwveuyxxdwno.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mz6cgfbHGdhUVXyf3MXRPQ_FTuNgnMr";
 
-  <!-- Подключение библиотеки Supabase -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
 
-  <script>
-    // Настройки твоего проекта Supabase
-    const SUPABASE_URL = "https://ukiroulynwearnncqcfz.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_hTIeWXPg1Gz43XLY3QM3Ug_VFO8ywgo";
+const DEFAULT_CATEGORIES = ["Фильмы", "Сериалы", "Видео", "Музыка", "Полезное"];
+const CAT_COLORS = ["#ffb340", "#4da3ff", "#3ddc97", "#ff5d6c", "#b78bff", "#ff8a3d", "#4dd0d8"];
 
-    // Создание клиента Supabase
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
+const state = {
+  user: null,
+  categories: [], actors: [], tags: [], items: [],
+  itemCategories: [], itemActors: [], itemTags: [],
+  signedUrls: {},          // preview_path -> signed URL
+  view: "inbox",           // inbox | all | categories | actors | favorites
+  filterCategoryId: null,
+  filterActorId: null,
+  search: "",
+  loading: true,
+  authMode: "signin",      // signin | signup
+  hintDismissed: false
+};
 
-    // Демонстрационный каталог актёров
-    const actors = [
-      {
-        name: "Леонардо ДиКаприо",
-        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Leonardo_DiCaprio_2014.jpg",
-        movies: [
-          ["Начало", "https://www.imdb.com/title/tt1375666/"],
-          ["Титаник", "https://www.imdb.com/title/tt0120338/"],
-          ["Выживший", "https://www.imdb.com/title/tt1663202/"]
-        ]
-      },
-      {
-        name: "Брэд Питт",
-        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Brad_Pitt_2019_by_Gage_Skidmore.jpg",
-        movies: [
-          ["Бойцовский клуб", "https://www.imdb.com/title/tt0137523/"],
-          ["Однажды в Голливуде", "https://www.imdb.com/title/tt7131622/"]
-        ]
-      },
-      {
-        name: "Том Хэнкс",
-        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Tom_Hanks_by_Gage_Skidmore.jpg",
-        movies: [
-          ["Форрест Гамп", "https://www.imdb.com/title/tt0109830/"],
-          ["Изгой", "https://www.imdb.com/title/tt0162222/"]
-        ]
-      },
-      {
-        name: "Киану Ривз",
-        photo: "https://commons.wikimedia.org/wiki/Special:FilePath/Keanu_Reeves_%28Berlin_Film_Festival_2023%29_%28cropped%29.jpg",
-        movies: [
-          ["Матрица", "https://www.imdb.com/title/tt0133093/"],
-          ["Джон Уик", "https://www.imdb.com/title/tt2911666/"]
-        ]
-      }
-    ];
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
-    const gallery = document.getElementById("gallery");
-    const search = document.getElementById("search");
-    const detail = document.getElementById("detail");
-    const empty = document.getElementById("empty");
-    const subtitle = document.getElementById("subtitle");
+function escapeHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function plural(n, forms) { // forms: [1, 2-4, 5+]
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return forms[0];
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return forms[1];
+  return forms[2];
+}
+let toastTimer = null;
+function toast(msg, isError) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "toast show" + (isError ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = "toast"; }, 3200);
+}
+function friendlyError(err) {
+  const m = (err && err.message) ? err.message : String(err || "");
+  const low = m.toLowerCase();
+  if (low.includes("invalid login credentials")) return "Неверная почта или пароль.";
+  if (low.includes("email not confirmed")) return "Почта ещё не подтверждена. Откройте письмо от Supabase и нажмите ссылку подтверждения, затем войдите.";
+  if (low.includes("user already registered")) return "Аккаунт с этой почтой уже есть. Войдите с паролем.";
+  if (low.includes("password should be at least")) return "Пароль слишком короткий — нужно минимум 6 символов.";
+  if (low.includes("unable to validate email") || low.includes("invalid email")) return "Проверьте адрес почты — похоже, в нём ошибка.";
+  if (low.includes("rate limit") || low.includes("too many")) return "Слишком много попыток. Подождите минуту и попробуйте ещё раз.";
+  if (low.includes("duplicate") || low.includes("unique") || (err && err.code === "23505"))
+    return "Такая запись уже есть (дубль).";
+  if (low.includes("failed to fetch") || low.includes("network")) return "Нет связи с интернетом. Проверьте соединение и попробуйте ещё раз.";
+  if (low.includes("jwt") || low.includes("session")) return "Сессия закончилась. Войдите ещё раз.";
+  return "Что-то пошло не так: " + m;
+}
 
-    // Поиск актёров
-    function render() {
-      const query = search.value.trim().toLocaleLowerCase("ru");
-      let count = 0;
-
-      gallery.querySelectorAll(".actor").forEach(card => {
-        const actor = actors[Number(card.dataset.actor)];
-        const matches = actor.name
-          .toLocaleLowerCase("ru")
-          .includes(query);
-
-        card.style.display = matches ? "" : "none";
-
-        if (matches) {
-          count++;
-        }
-      });
-
-      empty.style.display = count ? "none" : "block";
+/* ======== Ссылки: источник, YouTube, название ======== */
+function normalizeUrl(raw) {
+  let u = String(raw || "").trim();
+  if (!u) return "";
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+  return u;
+}
+function domainOf(url) {
+  try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return ""; }
+}
+function sourceOf(url) {
+  const d = domainOf(url).toLowerCase();
+  if (!d) return "";
+  if (d === "t.me" || d.endsWith("telegram.org") || d.endsWith("telegram.me")) return "Telegram";
+  if (d.includes("youtube.") || d === "youtu.be") return "YouTube";
+  if (d.includes("instagram.")) return "Instagram";
+  if (d.includes("tiktok.")) return "TikTok";
+  if (d.includes("vk.com") || d.includes("vkvideo")) return "VK Видео";
+  if (d.includes("rutube.")) return "Rutube";
+  if (d.includes("vimeo.")) return "Vimeo";
+  if (d.includes("imdb.")) return "IMDb";
+  if (d.includes("kinopoisk.")) return "Кинопоиск";
+  if (d.includes("facebook.")) return "Facebook";
+  if (d === "x.com" || d.includes("twitter.")) return "X (Twitter)";
+  return d;
+}
+function youtubeId(url) {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, "").toLowerCase();
+    if (host === "youtu.be") return u.pathname.split("/")[1] || null;
+    if (host.includes("youtube.")) {
+      if (u.searchParams.get("v")) return u.searchParams.get("v");
+      const parts = u.pathname.split("/").filter(Boolean);
+      if ((parts[0] === "shorts" || parts[0] === "embed" || parts[0] === "live") && parts[1]) return parts[1];
     }
+  } catch (e) { /* ignore */ }
+  return null;
+}
+function youtubeThumb(url) {
+  const id = youtubeId(url);
+  return id ? "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg" : null;
+}
+async function fetchYoutubeTitle(url) {
+  if (!youtubeId(url)) return null;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000);
+    const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url),
+      { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j && j.title ? String(j.title) : null;
+  } catch (e) { return null; }
+}
+function autoTitle(url) {
+  const src = sourceOf(url);
+  const d = domainOf(url);
+  if (src === "Telegram") {
+    try {
+      const parts = new URL(url).pathname.split("/").filter(Boolean);
+      if (parts[0]) return "Telegram: " + decodeURIComponent(parts[0]);
+    } catch (e) { /* ignore */ }
+    return "Видео из Telegram";
+  }
+  if (src && src !== d) return "Видео: " + src;
+  return d ? "Ссылка с " + d : "Без названия";
+}
 
-    // Открытие страницы актёра
-    function openActor(index) {
-      const actor = actors[index];
-
-      if (!actor) return;
-
-      gallery.style.display = "none";
-      empty.style.display = "none";
-      search.style.display = "none";
-      subtitle.style.display = "none";
-      detail.style.display = "block";
-
-      document.getElementById("portrait").src = actor.photo;
-      document.getElementById("name").textContent = actor.name;
-
-      const films = document.getElementById("films");
-      films.replaceChildren();
-
-      actor.movies.forEach(movie => {
-        const link = document.createElement("a");
-
-        link.className = "movie";
-        link.href = movie[1];
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "🎬 " + movie[0] + " ↗";
-
-        films.appendChild(link);
-      });
-
-      window.scrollTo(0, 0);
-    }
-
-    // Возврат к каталогу
-    function goBack() {
-      detail.style.display = "none";
-      gallery.style.display = "grid";
-      search.style.display = "block";
-      subtitle.style.display = "block";
-
-      render();
-      window.scrollTo(0, 0);
-    }
-
-    search.addEventListener("input", render);
-
-    gallery.querySelectorAll(".actor").forEach(card => {
-      card.addEventListener("click", () => {
-        openActor(Number(card.dataset.actor));
-      });
+/* ======== Данные ======== */
+function byId(list, id) { return list.find(x => x.id === id) || null; }
+function itemCategoryIds(itemId) {
+  return state.itemCategories.filter(r => r.item_id === itemId).map(r => r.category_id);
+}
+function itemActorIds(itemId) {
+  return state.itemActors.filter(r => r.item_id === itemId).map(r => r.actor_id);
+}
+function itemTagNames(itemId) {
+  return state.itemTags.filter(r => r.item_id === itemId)
+    .map(r => { const t = byId(state.tags, r.tag_id); return t ? t.name : null; })
+    .filter(Boolean);
+}
+function sortItems(list) {
+  return list.slice().sort((a, b) =>
+    (a.sort_order - b.sort_order) ||
+    (new Date(b.created_at) - new Date(a.created_at)));
+}
+async function refreshSignedUrls() {
+  const paths = new Set();
+  state.items.forEach(i => { if (i.preview_path) paths.add(i.preview_path); });
+  state.actors.forEach(a => { if (a.photo_path) paths.add(a.photo_path); });
+  state.categories.forEach(c => { if (c.cover_path) paths.add(c.cover_path); });
+  const list = Array.from(paths);
+  state.signedUrls = {};
+  if (!list.length) return;
+  try {
+    const { data, error } = await sb.storage.from("previews").createSignedUrls(list, 60 * 60 * 6);
+    if (error) throw error;
+    (data || []).forEach(row => {
+      if (row && row.path && row.signedUrl) state.signedUrls[row.path] = row.signedUrl;
     });
+  } catch (e) { /* превью просто не покажутся, архив продолжит работать */ }
+}
+async function loadAll() {
+  state.loading = true; render();
+  const queries = [
+    sb.from("categories").select("*").order("sort_order").order("name"),
+    sb.from("actors").select("*").order("sort_order").order("name"),
+    sb.from("tags").select("*").order("name"),
+    sb.from("items").select("*"),
+    sb.from("item_categories").select("*"),
+    sb.from("item_actors").select("*"),
+    sb.from("item_tags").select("*")
+  ];
+  const results = await Promise.all(queries);
+  const failed = results.find(r => r.error);
+  if (failed) throw failed.error;
+  [state.categories, state.actors, state.tags, state.items,
+   state.itemCategories, state.itemActors, state.itemTags] =
+    results.map(r => r.data || []);
 
-    document.getElementById("back").addEventListener("click", goBack);
+  if (state.categories.length === 0) {
+    const rows = DEFAULT_CATEGORIES.map((name, i) => ({
+      name, sort_order: (i + 1) * 10, color: CAT_COLORS[i % CAT_COLORS.length]
+    }));
+    const { data, error } = await sb.from("categories").insert(rows).select("*");
+    if (!error && data) {
+      state.categories = data.sort((a, b) => a.sort_order - b.sort_order);
+    } else {
+      // Возможно, категории только что создал вход с другого телефона — перечитаем.
+      const again = await sb.from("categories").select("*").order("sort_order").order("name");
+      if (!again.error) state.categories = again.data || [];
+    }
+  }
+  await refreshSignedUrls();
+  state.loading = false;
+  render();
+}
+function previewSrc(item) {
+  if (item.preview_path && state.signedUrls[item.preview_path]) return state.signedUrls[item.preview_path];
+  if (item.preview_url) return item.preview_url;
+  return youtubeThumb(item.url);
+}
 
-    // Первоначальное отображение каталога
+/* ======== Фильтрация и поиск ======== */
+function visibleItems() {
+  let list = state.items.slice();
+  if (state.filterCategoryId) {
+    const ids = new Set(state.itemCategories
+      .filter(r => r.category_id === state.filterCategoryId).map(r => r.item_id));
+    list = list.filter(i => ids.has(i.id) && i.status !== "archived");
+  } else if (state.filterActorId) {
+    const ids = new Set(state.itemActors
+      .filter(r => r.actor_id === state.filterActorId).map(r => r.item_id));
+    list = list.filter(i => ids.has(i.id) && i.status !== "archived");
+  } else if (state.view === "inbox") {
+    list = list.filter(i => i.status === "inbox");
+  } else if (state.view === "favorites") {
+    list = list.filter(i => i.is_favorite && i.status !== "archived");
+  } else { // all
+    list = list.filter(i => i.status !== "archived");
+  }
+  const q = state.search.trim().toLowerCase();
+  if (q) {
+    list = list.filter(i => {
+      const hay = [
+        i.title, i.description || "", i.source || "", domainOf(i.url),
+        itemTagNames(i.id).join(" "),
+        itemCategoryIds(i.id).map(id => { const c = byId(state.categories, id); return c ? c.name : ""; }).join(" "),
+        itemActorIds(i.id).map(id => { const a = byId(state.actors, id); return a ? a.name : ""; }).join(" ")
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+  }
+  return sortItems(list);
+}
+
+/* ======== Рендер ======== */
+function emptyHtml(icon, title, text) {
+  return '<div class="empty"><span class="e-ico">' + icon + "</span><p><b>" +
+    escapeHtml(title) + "</b></p><p>" + escapeHtml(text) + "</p></div>";
+}
+function itemCardHtml(item) {
+  const src = previewSrc(item);
+  const source = item.source || sourceOf(item.url) || domainOf(item.url);
+  const initial = (source || item.title || "?").trim().charAt(0).toUpperCase();
+  const cats = itemCategoryIds(item.id)
+    .map(id => byId(state.categories, id)).filter(Boolean);
+  const actors = itemActorIds(item.id)
+    .map(id => byId(state.actors, id)).filter(Boolean);
+  const tags = itemTagNames(item.id);
+  const rating = item.rating
+    ? '<div class="rating">' + "★".repeat(item.rating) + "☆".repeat(5 - item.rating) + "</div>" : "";
+  const chips = cats.map(c => '<span class="chip">🗂️ ' + escapeHtml(c.name) + "</span>").join("") +
+    actors.map(a => '<span class="chip actor">⭐ ' + escapeHtml(a.name) + "</span>").join("") +
+    tags.map(t => '<span class="chip">#' + escapeHtml(t) + "</span>").join("");
+  const statusBtn = item.status === "inbox"
+    ? '<button class="act" data-action="to-archive" data-id="' + item.id + '">✅ В архив</button>'
+    : '<button class="act" data-action="to-inbox" data-id="' + item.id + '">📥 Во входящие</button>';
+  return '<article class="card">' +
+    '<div class="thumb">' +
+      (src
+        ? '<img src="' + escapeHtml(src) + '" alt="" loading="lazy" onerror="this.remove()">'
+        : '<span class="ph">' + escapeHtml(initial) + "</span>") +
+      '<button class="star-btn' + (item.is_favorite ? " on" : "") + '" data-action="fav" data-id="' +
+        item.id + '" aria-label="В избранное">' + (item.is_favorite ? "★" : "☆") + "</button>" +
+    "</div>" +
+    '<div class="card-body">' +
+      '<div class="card-title">' + escapeHtml(item.title) + "</div>" +
+      '<div class="card-source">' + escapeHtml(source) +
+        (domainOf(item.url) && domainOf(item.url) !== source ? " · " + escapeHtml(domainOf(item.url)) : "") +
+        (item.status === "inbox" ? " · 📥 входящее" : "") + "</div>" +
+      rating +
+      (item.description ? '<div class="card-desc">' + escapeHtml(item.description) + "</div>" : "") +
+      (chips ? '<div class="chips">' + chips + "</div>" : "") +
+      '<div class="card-actions">' +
+        '<a class="act open" href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener noreferrer">▶️ Открыть</a>' +
+        '<button class="act" data-action="edit" data-id="' + item.id + '">✏️</button>' +
+        '<button class="act" data-action="up" data-id="' + item.id + '" aria-label="Выше">↑</button>' +
+        '<button class="act" data-action="down" data-id="' + item.id + '" aria-label="Ниже">↓</button>' +
+        statusBtn +
+        '<button class="act danger" data-action="delete" data-id="' + item.id + '">🗑️</button>' +
+      "</div>" +
+    "</div></article>";
+}
+function itemsViewHtml(title, icon, emptyTitle, emptyText) {
+  const list = visibleItems();
+  const n = list.length;
+  let html = '<div class="section-head"><h2>' + icon + " " + escapeHtml(title) + "</h2>" +
+    '<span class="count-badge">' + n + " " + plural(n, ["видео", "видео", "видео"]) + "</span></div>";
+  if (!state.hintDismissed && state.view === "inbox" && !state.filterCategoryId && !state.filterActorId) {
+    html += '<div class="cloud-hint">☁️ <b>Можно заходить с любого телефона по этой же ссылке, почтой и паролем</b> — ' +
+      'архив хранится в облаке. На iPhone: Safari → <b>«Поделиться» → «На экран „Домой“»</b>, и архив будет как приложение. ' +
+      '<button class="act" data-action="dismiss-hint" style="margin-left:6px">Понятно</button></div>';
+  }
+  if (!n) {
+    html += state.search.trim()
+      ? emptyHtml("🔍", "Ничего не нашлось", "Попробуйте другое слово в поиске.")
+      : emptyHtml(icon, emptyTitle, emptyText);
+  } else {
+    html += '<div class="grid">' + list.map(itemCardHtml).join("") + "</div>";
+  }
+  return html;
+}
+function categoriesViewHtml() {
+  const counts = {};
+  state.itemCategories.forEach(r => { counts[r.category_id] = (counts[r.category_id] || 0) + 1; });
+  let html = '<div class="section-head"><h2>🗂️ Категории</h2>' +
+    '<button class="btn btn-small" data-action="add-category">＋ Категория</button></div>';
+  if (!state.categories.length) {
+    return html + emptyHtml("🗂️", "Категорий пока нет", "Нажмите «＋ Категория», чтобы создать первую.");
+  }
+  html += '<div class="grid">' + state.categories.map((c, idx) => {
+    const n = counts[c.id] || 0;
+    const cover = c.cover_path && state.signedUrls[c.cover_path];
+    return '<div class="tile" data-action="open-category" data-id="' + c.id + '" role="button" tabindex="0">' +
+      (cover
+        ? '<div class="thumb" style="border-radius:12px"><img src="' + escapeHtml(cover) + '" alt="" loading="lazy" onerror="this.remove()"></div>'
+        : '<span class="cat-dot" style="background:' + escapeHtml(c.color || CAT_COLORS[idx % CAT_COLORS.length]) + '"></span>') +
+      '<div class="tile-name">' + escapeHtml(c.name) + "</div>" +
+      '<div class="tile-count">' + n + " " + plural(n, ["видео", "видео", "видео"]) + "</div>" +
+      '<div class="tile-actions">' +
+        '<button class="act" data-action="edit-category" data-id="' + c.id + '">✏️ Изменить</button>' +
+        '<button class="act danger" data-action="delete-category" data-id="' + c.id + '">🗑️</button>' +
+      "</div></div>";
+  }).join("") + "</div>";
+  return html;
+}
+function actorsViewHtml() {
+  const counts = {};
+  state.itemActors.forEach(r => { counts[r.actor_id] = (counts[r.actor_id] || 0) + 1; });
+  let html = '<div class="section-head"><h2>⭐ Актёры</h2>' +
+    '<button class="btn btn-small" data-action="add-actor">＋ Актёр</button></div>';
+  if (!state.actors.length) {
+    return html + emptyHtml("⭐", "Актёров пока нет",
+      "Нажмите «＋ Актёр» и добавьте первого — можно сразу с фото с телефона.");
+  }
+  html += '<div class="grid">' + state.actors.map(a => {
+    const n = counts[a.id] || 0;
+    const photo = a.photo_path && state.signedUrls[a.photo_path];
+    const initial = (a.name || "?").trim().charAt(0).toUpperCase();
+    return '<div class="tile" data-action="open-actor" data-id="' + a.id + '" role="button" tabindex="0">' +
+      (photo
+        ? '<img class="tile-photo" src="' + escapeHtml(photo) + '" alt="" loading="lazy" onerror="this.remove()">'
+        : '<span class="tile-photo">' + escapeHtml(initial) + "</span>") +
+      '<div class="tile-name">' + escapeHtml(a.name) + "</div>" +
+      '<div class="tile-count">' + n + " " + plural(n, ["видео", "видео", "видео"]) + "</div>" +
+      '<div class="tile-actions">' +
+        '<button class="act" data-action="edit-actor" data-id="' + a.id + '">✏️ Изменить</button>' +
+        '<button class="act danger" data-action="delete-actor" data-id="' + a.id + '">🗑️</button>' +
+      "</div></div>";
+  }).join("") + "</div>";
+  return html;
+}
+function render() {
+  const main = $("#main");
+  if (!main) return;
+  // Нижняя навигация
+  $$("#bottomNav .nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.view === state.view);
+  });
+  // Поиск нужен в списках видео
+  const showSearch = state.view !== "categories" && state.view !== "actors";
+  $("#searchRow").classList.toggle("hidden", !showSearch);
+  // Баннер фильтра
+  const banner = $("#filterBanner");
+  if (state.filterCategoryId) {
+    const c = byId(state.categories, state.filterCategoryId);
+    $("#filterBannerText").textContent = "🗂️ Категория: " + (c ? c.name : "");
+    banner.classList.remove("hidden");
+  } else if (state.filterActorId) {
+    const a = byId(state.actors, state.filterActorId);
+    $("#filterBannerText").textContent = "⭐ Актёр: " + (a ? a.name : "");
+    banner.classList.remove("hidden");
+  } else {
+    banner.classList.add("hidden");
+  }
+
+  if (state.loading) {
+    main.innerHTML = '<div class="loading"><div class="spinner"></div>Загружаем ваш архив…</div>';
+    return;
+  }
+  if (state.filterCategoryId) {
+    const c = byId(state.categories, state.filterCategoryId);
+    main.innerHTML = itemsViewHtml(c ? c.name : "Категория", "🗂️",
+      "В этой категории пусто", "Добавьте видео кнопкой ＋ и отметьте эту категорию.");
+  } else if (state.filterActorId) {
+    const a = byId(state.actors, state.filterActorId);
+    main.innerHTML = itemsViewHtml(a ? a.name : "Актёр", "⭐",
+      "Видео с этим актёром пока нет", "Добавьте видео кнопкой ＋ и отметьте этого актёра.");
+  } else if (state.view === "inbox") {
+    main.innerHTML = itemsViewHtml("Входящие", "📥",
+      "Входящие пусты", "Нажмите ＋ внизу и вставьте ссылку на видео — оно попадёт сюда.");
+  } else if (state.view === "all") {
+    main.innerHTML = itemsViewHtml("Все видео", "🎞️",
+      "Архив пока пуст", "Нажмите ＋ внизу и добавьте первое видео по ссылке.");
+  } else if (state.view === "favorites") {
+    main.innerHTML = itemsViewHtml("Избранное", "❤️",
+      "В избранном пусто", "Нажимайте звёздочку ★ на карточках, чтобы собирать здесь лучшее.");
+  } else if (state.view === "categories") {
+    main.innerHTML = categoriesViewHtml();
+  } else if (state.view === "actors") {
+    main.innerHTML = actorsViewHtml();
+  }
+}
+function setView(view) {
+  state.view = view;
+  state.filterCategoryId = null;
+  state.filterActorId = null;
+  render();
+  window.scrollTo({ top: 0 });
+}
+
+/* ======== Модальные окна ======== */
+function openModal(html) {
+  $("#modalRoot").innerHTML =
+    '<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true">' +
+    html + "</div></div>";
+  $("#modalBack").addEventListener("click", e => {
+    if (e.target.id === "modalBack") closeModal();
+  });
+  const first = $(".modal input:not([type=file]), .modal textarea, .modal select");
+  if (first && window.innerWidth > 700) first.focus();
+}
+function closeModal() { $("#modalRoot").innerHTML = ""; }
+function modalHead(title) {
+  return '<div class="modal-head"><h3>' + escapeHtml(title) + "</h3>" +
+    '<button class="icon-btn" data-close aria-label="Закрыть">✕</button></div>';
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-close]")) closeModal();
+});
+function confirmModal(title, text, confirmLabel) {
+  return new Promise(resolve => {
+    openModal(modalHead(title) +
+      '<p style="color:var(--muted)">' + escapeHtml(text) + "</p>" +
+      '<div class="modal-actions">' +
+        '<button class="btn" id="confirmNo">Отмена</button>' +
+        '<button class="btn btn-danger" id="confirmYes">' + escapeHtml(confirmLabel || "Удалить") + "</button>" +
+      "</div>");
+    $("#confirmNo").onclick = () => { closeModal(); resolve(false); };
+    $("#confirmYes").onclick = () => { closeModal(); resolve(true); };
+  });
+}
+
+/* ======== Выбор фото с телефона ======== */
+function photoPickerHtml(buttonLabel, existingSrc) {
+  return '<label class="btn" style="width:100%;min-height:58px;font-size:17px;margin:0;cursor:pointer">' +
+      escapeHtml(buttonLabel) +
+      '<input type="file" accept="image/*" class="photo-input" style="display:none">' +
+    "</label>" +
+    '<div class="hint-text">Фото сохранится в облаке и будет видно с другого телефона. ' +
+    'На iPhone можно выбрать из фотобиблиотеки или снять камерой.</div>' +
+    '<div class="file-preview photo-preview' + (existingSrc ? "" : " hidden") + '">' +
+      (existingSrc ? '<img src="' + escapeHtml(existingSrc) + '" alt="">' : "") +
+    "</div>" +
+    '<button type="button" class="btn btn-small btn-danger photo-remove' +
+      (existingSrc ? "" : " hidden") + '" style="margin-top:10px">🗑️ Убрать фото</button>';
+}
+function setupPhotoPicker(root, existingPath) {
+  const input = $(".photo-input", root);
+  const preview = $(".photo-preview", root);
+  const removeBtn = $(".photo-remove", root);
+  const picker = { file: null, removed: false, existingPath: existingPath || null };
+  input.addEventListener("change", () => {
+    const f = input.files && input.files[0];
+    if (!f) return;
+    if (!f.type.startsWith("image/")) { toast("Выберите, пожалуйста, картинку.", true); return; }
+    if (f.size > 15 * 1024 * 1024) { toast("Фото слишком большое (больше 15 МБ).", true); return; }
+    picker.file = f;
+    picker.removed = false;
+    const url = URL.createObjectURL(f);
+    preview.innerHTML = '<img src="' + url + '" alt="">';
+    preview.classList.remove("hidden");
+    removeBtn.classList.remove("hidden");
+  });
+  removeBtn.addEventListener("click", () => {
+    picker.file = null;
+    picker.removed = true;
+    input.value = "";
+    preview.innerHTML = "";
+    preview.classList.add("hidden");
+    removeBtn.classList.add("hidden");
+  });
+  return picker;
+}
+async function uploadPhoto(file) {
+  const extFromName = (file.name.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const ext = extFromName && extFromName.length <= 5 ? extFromName
+    : (file.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
+  const uuid = (crypto.randomUUID ? crypto.randomUUID()
+    : Date.now() + "-" + Math.random().toString(16).slice(2));
+  const path = state.user.id + "/" + uuid + "." + ext;
+  const { error } = await sb.storage.from("previews")
+    .upload(path, file, { contentType: file.type || "image/jpeg", upsert: false });
+  if (error) throw error;
+  return path;
+}
+async function resolvePhotoPath(picker) {
+  // Возвращает { path, oldToDelete }
+  if (picker.file) {
+    const path = await uploadPhoto(picker.file);
+    return { path, oldToDelete: picker.existingPath };
+  }
+  if (picker.removed) return { path: null, oldToDelete: picker.existingPath };
+  return { path: picker.existingPath, oldToDelete: null };
+}
+async function deleteStoredPhoto(path) {
+  if (!path) return;
+  try { await sb.storage.from("previews").remove([path]); } catch (e) { /* не критично */ }
+}
+
+/* ======== Форма видео ======== */
+function checkChipsHtml(items, selectedIds, name) {
+  if (!items.length) return '<div class="hint-text">Пока пусто.</div>';
+  return '<div class="check-chips">' + items.map(it =>
+    '<label class="check-chip"><input type="checkbox" name="' + name + '" value="' + it.id + '"' +
+      (selectedIds.includes(it.id) ? " checked" : "") + "><span>" + escapeHtml(it.name) + "</span></label>"
+  ).join("") + "</div>";
+}
+function openItemForm(item) {
+  const isNew = !item;
+  const selCats = isNew
+    ? (state.filterCategoryId ? [state.filterCategoryId] : [])
+    : itemCategoryIds(item.id);
+  const selActors = isNew
+    ? (state.filterActorId ? [state.filterActorId] : [])
+    : itemActorIds(item.id);
+  const existingSrc = !isNew && item.preview_path ? state.signedUrls[item.preview_path] : null;
+  openModal(modalHead(isNew ? "Добавить видео" : "Изменить видео") +
+    '<form id="itemForm" novalidate>' +
+      '<label for="fUrl">Ссылка на видео *</label>' +
+      '<input id="fUrl" type="url" inputmode="url" placeholder="Вставьте ссылку: Telegram, YouTube…" ' +
+        'value="' + escapeHtml(isNew ? "" : item.url) + '" required>' +
+      '<label for="fTitle">Название</label>' +
+      '<input id="fTitle" type="text" placeholder="Если оставить пустым — подставим сами" ' +
+        'value="' + escapeHtml(isNew ? "" : item.title) + '">' +
+      '<label for="fDesc">Описание</label>' +
+      '<textarea id="fDesc" placeholder="Пара слов о видео (необязательно)">' +
+        escapeHtml(isNew ? "" : (item.description || "")) + "</textarea>" +
+      '<label>Фото / превью</label>' +
+      photoPickerHtml("📷 Выбрать фото / превью", existingSrc) +
+      '<label for="fPreviewUrl">Или ссылка на картинку превью</label>' +
+      '<input id="fPreviewUrl" type="url" inputmode="url" placeholder="https://… (необязательно)" ' +
+        'value="' + escapeHtml(isNew ? "" : (item.preview_url || "")) + '">' +
+      '<label>Категории</label>' + checkChipsHtml(state.categories, selCats, "cats") +
+      '<label>Актёры</label>' + checkChipsHtml(state.actors, selActors, "actors") +
+      '<label for="fTags">Теги (через запятую)</label>' +
+      '<input id="fTags" type="text" placeholder="например: комедия, 2024, любимое" value="' +
+        escapeHtml(isNew ? "" : itemTagNames(item.id).join(", ")) + '">' +
+      '<div class="row2"><div>' +
+        '<label for="fStatus">Куда положить</label>' +
+        '<select id="fStatus">' +
+          '<option value="inbox"' + (!isNew && item.status === "inbox" ? " selected" : "") + '>📥 Во входящие</option>' +
+          '<option value="active"' + (!isNew && item.status === "active" ? " selected" : "") + '>✅ В архив</option>' +
+        "</select></div><div>" +
+        '<label for="fRating">Оценка</label>' +
+        '<select id="fRating">' +
+          '<option value="">Без оценки</option>' +
+          [1, 2, 3, 4, 5].map(n =>
+            '<option value="' + n + '"' + (!isNew && item.rating === n ? " selected" : "") + ">" +
+            "★".repeat(n) + " (" + n + ")</option>").join("") +
+        "</select></div></div>" +
+      '<div class="switch-row"><span>❤️ В избранное</span>' +
+        '<input type="checkbox" id="fFav"' + (!isNew && item.is_favorite ? " checked" : "") + "></div>" +
+      '<div id="itemFormError" class="form-error hidden"></div>' +
+      '<div class="modal-actions">' +
+        '<button type="button" class="btn" data-close>Отмена</button>' +
+        '<button type="submit" class="btn btn-primary" id="itemSaveBtn" style="width:auto">' +
+          (isNew ? "Добавить" : "Сохранить") + "</button>" +
+      "</div>" +
+    "</form>");
+  const form = $("#itemForm");
+  const picker = setupPhotoPicker(form, isNew ? null : item.preview_path);
+
+  // Автоподстановка названия и превью для YouTube при вставке ссылки
+  $("#fUrl").addEventListener("change", async () => {
+    const url = normalizeUrl($("#fUrl").value);
+    if (!url) return;
+    if (!$("#fPreviewUrl").value.trim()) {
+      const thumb = youtubeThumb(url);
+      if (thumb) $("#fPreviewUrl").value = thumb;
+    }
+    if (!$("#fTitle").value.trim()) {
+      const yt = await fetchYoutubeTitle(url);
+      if (yt && !$("#fTitle").value.trim()) $("#fTitle").value = yt;
+    }
+  });
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const errBox = $("#itemFormError");
+    const showErr = msg => { errBox.textContent = msg; errBox.classList.remove("hidden"); };
+    errBox.classList.add("hidden");
+    const url = normalizeUrl($("#fUrl").value);
+    if (!url || !domainOf(url)) { showErr("Вставьте, пожалуйста, ссылку на видео."); return; }
+    const dup = state.items.find(i =>
+      i.url.trim().toLowerCase() === url.toLowerCase() && (isNew || i.id !== item.id));
+    if (dup) { showErr("Это видео уже есть в архиве: «" + dup.title + "»."); return; }
+
+    const saveBtn = $("#itemSaveBtn");
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Сохраняем…";
+    try {
+      let title = $("#fTitle").value.trim();
+      if (!title) title = (await fetchYoutubeTitle(url)) || autoTitle(url);
+      let previewUrl = $("#fPreviewUrl").value.trim() || null;
+      if (!previewUrl && !picker.file && !(picker.existingPath && !picker.removed)) {
+        previewUrl = youtubeThumb(url);
+      }
+      const photo = await resolvePhotoPath(picker);
+      const row = {
+        title,
+        url,
+        description: $("#fDesc").value.trim() || null,
+        source: sourceOf(url) || domainOf(url) || null,
+        preview_path: photo.path,
+        preview_url: previewUrl,
+        is_favorite: $("#fFav").checked,
+        rating: $("#fRating").value ? parseInt($("#fRating").value, 10) : null,
+        status: $("#fStatus").value
+      };
+      let saved;
+      if (isNew) {
+        row.sort_order = 0;
+        const { data, error } = await sb.from("items").insert(row).select("*").single();
+        if (error) throw error;
+        saved = data;
+      } else {
+        const { data, error } = await sb.from("items").update(row).eq("id", item.id).select("*").single();
+        if (error) throw error;
+        saved = data;
+      }
+      const catIds = $$('input[name="cats"]:checked', form).map(i => i.value);
+      const actorIds = $$('input[name="actors"]:checked', form).map(i => i.value);
+      const tagNames = Array.from(new Set(
+        $("#fTags").value.split(",").map(s => s.trim()).filter(Boolean)));
+      await syncItemLinks(saved.id, catIds, actorIds, tagNames);
+      if (photo.oldToDelete && photo.oldToDelete !== photo.path) {
+        await deleteStoredPhoto(photo.oldToDelete);
+      }
+      closeModal();
+      toast(isNew ? "Видео добавлено 🎬" : "Сохранено ✅");
+      await loadAll();
+    } catch (err) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = isNew ? "Добавить" : "Сохранить";
+      if (err && err.code === "23505") showErr("Это видео уже есть в архиве (та же ссылка).");
+      else showErr(friendlyError(err));
+    }
+  });
+}
+async function syncItemLinks(itemId, catIds, actorIds, tagNames) {
+  // Теги: создать недостающие
+  const tagIds = [];
+  for (const name of tagNames) {
+    const existing = state.tags.find(t => t.name.trim().toLowerCase() === name.toLowerCase());
+    if (existing) { tagIds.push(existing.id); continue; }
+    const { data, error } = await sb.from("tags").insert({ name }).select("*").single();
+    if (error) {
+      const { data: again } = await sb.from("tags").select("*").ilike("name", name).limit(1);
+      if (again && again[0]) tagIds.push(again[0].id);
+      else throw error;
+    } else {
+      state.tags.push(data);
+      tagIds.push(data.id);
+    }
+  }
+  const jobs = [
+    ["item_categories", "category_id", catIds],
+    ["item_actors", "actor_id", actorIds],
+    ["item_tags", "tag_id", tagIds]
+  ];
+  for (const [table, col, ids] of jobs) {
+    const del = await sb.from(table).delete().eq("item_id", itemId);
+    if (del.error) throw del.error;
+    if (ids.length) {
+      const rows = ids.map(id => ({ item_id: itemId, [col]: id }));
+      const ins = await sb.from(table).insert(rows);
+      if (ins.error) throw ins.error;
+    }
+  }
+}
+
+/* ======== Формы категорий и актёров ======== */
+function openCategoryForm(cat) {
+  const isNew = !cat;
+  const existingSrc = !isNew && cat.cover_path ? state.signedUrls[cat.cover_path] : null;
+  openModal(modalHead(isNew ? "Новая категория" : "Изменить категорию") +
+    '<form id="catForm" novalidate>' +
+      '<label for="cName">Название *</label>' +
+      '<input id="cName" type="text" placeholder="Например: Комедии" value="' +
+        escapeHtml(isNew ? "" : cat.name) + '" required>' +
+      '<label>Обложка категории</label>' +
+      photoPickerHtml("📷 Выбрать обложку", existingSrc) +
+      '<div id="catFormError" class="form-error hidden"></div>' +
+      '<div class="modal-actions">' +
+        '<button type="button" class="btn" data-close>Отмена</button>' +
+        '<button type="submit" class="btn btn-primary" id="catSaveBtn" style="width:auto">' +
+          (isNew ? "Создать" : "Сохранить") + "</button>" +
+      "</div></form>");
+  const form = $("#catForm");
+  const picker = setupPhotoPicker(form, isNew ? null : cat.cover_path);
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const errBox = $("#catFormError");
+    const name = $("#cName").value.trim();
+    if (!name) {
+      errBox.textContent = "Введите название категории.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+    const dup = state.categories.find(c =>
+      c.name.trim().toLowerCase() === name.toLowerCase() && (isNew || c.id !== cat.id));
+    if (dup) {
+      errBox.textContent = "Категория с таким названием уже есть.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+    const btn = $("#catSaveBtn");
+    btn.disabled = true; btn.textContent = "Сохраняем…";
+    try {
+      const photo = await resolvePhotoPath(picker);
+      if (isNew) {
+        const maxSort = state.categories.reduce((m, c) => Math.max(m, c.sort_order), 0);
+        const { error } = await sb.from("categories").insert({
+          name, cover_path: photo.path, sort_order: maxSort + 10,
+          color: CAT_COLORS[state.categories.length % CAT_COLORS.length]
+        });
+        if (error) throw error;
+      } else {
+        const { error } = await sb.from("categories")
+          .update({ name, cover_path: photo.path }).eq("id", cat.id);
+        if (error) throw error;
+      }
+      if (photo.oldToDelete && photo.oldToDelete !== photo.path) {
+        await deleteStoredPhoto(photo.oldToDelete);
+      }
+      closeModal();
+      toast(isNew ? "Категория создана 🗂️" : "Сохранено ✅");
+      await loadAll();
+    } catch (err) {
+      btn.disabled = false; btn.textContent = isNew ? "Создать" : "Сохранить";
+      errBox.textContent = err && err.code === "23505"
+        ? "Категория с таким названием уже есть." : friendlyError(err);
+      errBox.classList.remove("hidden");
+    }
+  });
+}
+function openActorForm(actor) {
+  const isNew = !actor;
+  const existingSrc = !isNew && actor.photo_path ? state.signedUrls[actor.photo_path] : null;
+  openModal(modalHead(isNew ? "Новый актёр" : "Изменить актёра") +
+    '<form id="actorForm" novalidate>' +
+      '<label for="aName">Имя *</label>' +
+      '<input id="aName" type="text" placeholder="Имя актёра" value="' +
+        escapeHtml(isNew ? "" : actor.name) + '" required>' +
+      '<label>Фото</label>' +
+      photoPickerHtml("📷 Фото актёра", existingSrc) +
+      '<div id="actorFormError" class="form-error hidden"></div>' +
+      '<div class="modal-actions">' +
+        '<button type="button" class="btn" data-close>Отмена</button>' +
+        '<button type="submit" class="btn btn-primary" id="actorSaveBtn" style="width:auto">' +
+          (isNew ? "Добавить" : "Сохранить") + "</button>" +
+      "</div></form>");
+  const form = $("#actorForm");
+  const picker = setupPhotoPicker(form, isNew ? null : actor.photo_path);
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const errBox = $("#actorFormError");
+    const name = $("#aName").value.trim();
+    if (!name) {
+      errBox.textContent = "Введите имя актёра.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+    const dup = state.actors.find(a =>
+      a.name.trim().toLowerCase() === name.toLowerCase() && (isNew || a.id !== actor.id));
+    if (dup) {
+      errBox.textContent = "Актёр с таким именем уже есть.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+    const btn = $("#actorSaveBtn");
+    btn.disabled = true; btn.textContent = "Сохраняем…";
+    try {
+      const photo = await resolvePhotoPath(picker);
+      if (isNew) {
+        const maxSort = state.actors.reduce((m, a) => Math.max(m, a.sort_order), 0);
+        const { error } = await sb.from("actors").insert({
+          name, photo_path: photo.path, sort_order: maxSort + 10
+        });
+        if (error) throw error;
+      } else {
+        const { error } = await sb.from("actors")
+          .update({ name, photo_path: photo.path }).eq("id", actor.id);
+        if (error) throw error;
+      }
+      if (photo.oldToDelete && photo.oldToDelete !== photo.path) {
+        await deleteStoredPhoto(photo.oldToDelete);
+      }
+      closeModal();
+      toast(isNew ? "Актёр добавлен ⭐" : "Сохранено ✅");
+      await loadAll();
+    } catch (err) {
+      btn.disabled = false; btn.textContent = isNew ? "Добавить" : "Сохранить";
+      errBox.textContent = err && err.code === "23505"
+        ? "Актёр с таким именем уже есть." : friendlyError(err);
+      errBox.classList.remove("hidden");
+    }
+  });
+}
+
+/* ======== Действия с карточками ======== */
+async function updateItem(id, patch, okMsg) {
+  const { error } = await sb.from("items").update(patch).eq("id", id);
+  if (error) { toast(friendlyError(error), true); return false; }
+  const local = byId(state.items, id);
+  if (local) Object.assign(local, patch);
+  render();
+  if (okMsg) toast(okMsg);
+  return true;
+}
+async function reorder(itemId, dir) {
+  const list = visibleItems();
+  const idx = list.findIndex(i => i.id === itemId);
+  const swapIdx = idx + dir;
+  if (idx < 0 || swapIdx < 0 || swapIdx >= list.length) return;
+  const reordered = list.slice();
+  const tmp = reordered[idx];
+  reordered[idx] = reordered[swapIdx];
+  reordered[swapIdx] = tmp;
+  try {
+    for (let i = 0; i < reordered.length; i++) {
+      const newOrder = (i + 1) * 10;
+      if (reordered[i].sort_order !== newOrder) {
+        const { error } = await sb.from("items")
+          .update({ sort_order: newOrder }).eq("id", reordered[i].id);
+        if (error) throw error;
+        reordered[i].sort_order = newOrder;
+      }
+    }
     render();
-  </script>
+  } catch (err) {
+    toast(friendlyError(err), true);
+    await loadAll();
+  }
+}
+async function handleAction(action, id) {
+  if (action === "dismiss-hint") { state.hintDismissed = true; render(); return; }
+  if (action === "add-category") { openCategoryForm(null); return; }
+  if (action === "add-actor") { openActorForm(null); return; }
+  if (action === "open-category") {
+    state.filterCategoryId = id; state.filterActorId = null; state.view = "categories";
+    render(); window.scrollTo({ top: 0 }); return;
+  }
+  if (action === "open-actor") {
+    state.filterActorId = id; state.filterCategoryId = null; state.view = "actors";
+    render(); window.scrollTo({ top: 0 }); return;
+  }
+  if (action === "edit-category") { openCategoryForm(byId(state.categories, id)); return; }
+  if (action === "edit-actor") { openActorForm(byId(state.actors, id)); return; }
+  if (action === "delete-category") {
+    const cat = byId(state.categories, id);
+    const ok = await confirmModal("Удалить категорию?",
+      "Категория «" + (cat ? cat.name : "") + "» будет удалена. Сами видео останутся в архиве.");
+    if (!ok) return;
+    const { error } = await sb.from("categories").delete().eq("id", id);
+    if (error) { toast(friendlyError(error), true); return; }
+    if (cat) await deleteStoredPhoto(cat.cover_path);
+    toast("Категория удалена");
+    await loadAll();
+    return;
+  }
+  if (action === "delete-actor") {
+    const actor = byId(state.actors, id);
+    const ok = await confirmModal("Удалить актёра?",
+      "Актёр «" + (actor ? actor.name : "") + "» будет удалён. Сами видео останутся в архиве.");
+    if (!ok) return;
+    const { error } = await sb.from("actors").delete().eq("id", id);
+    if (error) { toast(friendlyError(error), true); return; }
+    if (actor) await deleteStoredPhoto(actor.photo_path);
+    toast("Актёр удалён");
+    await loadAll();
+    return;
+  }
+  const item = byId(state.items, id);
+  if (!item) return;
+  if (action === "fav") {
+    await updateItem(id, { is_favorite: !item.is_favorite },
+      item.is_favorite ? "Убрано из избранного" : "Добавлено в избранное ❤️");
+  } else if (action === "to-archive") {
+    await updateItem(id, { status: "active" }, "Видео в архиве ✅");
+  } else if (action === "to-inbox") {
+    await updateItem(id, { status: "inbox" }, "Видео возвращено во входящие 📥");
+  } else if (action === "edit") {
+    openItemForm(item);
+  } else if (action === "up") {
+    await reorder(id, -1);
+  } else if (action === "down") {
+    await reorder(id, 1);
+  } else if (action === "delete") {
+    const ok = await confirmModal("Удалить видео?",
+      "«" + item.title + "» будет удалено из архива безвозвратно.");
+    if (!ok) return;
+    const { error } = await sb.from("items").delete().eq("id", id);
+    if (error) { toast(friendlyError(error), true); return; }
+    await deleteStoredPhoto(item.preview_path);
+    toast("Видео удалено");
+    await loadAll();
+  }
+}
+$("#main").addEventListener("click", e => {
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  // Кнопки внутри плитки не должны открывать фильтр
+  handleAction(el.dataset.action, el.dataset.id);
+});
+
+/* ======== Экспорт резервной копии ======== */
+function exportBackup() {
+  const data = {
+    exported_at: new Date().toISOString(),
+    app: "Мой киноархив",
+    categories: state.categories,
+    actors: state.actors,
+    tags: state.tags,
+    items: state.items.map(i => Object.assign({}, i, {
+      categories: itemCategoryIds(i.id).map(id => { const c = byId(state.categories, id); return c ? c.name : id; }),
+      actors: itemActorIds(i.id).map(id => { const a = byId(state.actors, id); return a ? a.name : id; }),
+      tags: itemTagNames(i.id)
+    })),
+    item_categories: state.itemCategories,
+    item_actors: state.itemActors,
+    item_tags: state.itemTags
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const d = new Date();
+  const stamp = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
+  a.href = url;
+  a.download = "kinoarhiv-backup-" + stamp + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  toast("Резервная копия скачивается ⬇️");
+}
+
+/* ======== Меню ======== */
+function openMenu() {
+  openModal(modalHead("Меню") +
+    '<p class="user-email">Вы вошли как: <b>' + escapeHtml(state.user ? state.user.email : "") + "</b></p>" +
+    '<div class="auth-hint">🔒 <b>Архив закрытый:</b> карточки и фото видны только после входа в ваш аккаунт.<br><br>' +
+    '☁️ <b>Можно заходить с любого телефона по этой же ссылке, почтой и паролем.</b><br><br>' +
+    '📱 На iPhone: Safari → <b>«Поделиться» → «На экран „Домой“»</b> — архив будет как приложение.</div>' +
+    '<div class="menu-sheet">' +
+      '<button class="btn" id="menuExport">⬇️ Скачать резервную копию (JSON)</button>' +
+      '<button class="btn" id="menuRefresh">🔄 Обновить данные</button>' +
+      '<button class="btn btn-danger" id="menuSignOut">🚪 Выйти из аккаунта</button>' +
+    "</div>");
+  $("#menuExport").onclick = () => { closeModal(); exportBackup(); };
+  $("#menuRefresh").onclick = async () => { closeModal(); try { await loadAll(); toast("Данные обновлены 🔄"); } catch (e) { toast(friendlyError(e), true); } };
+  $("#menuSignOut").onclick = async () => {
+    closeModal();
+    await sb.auth.signOut();
+  };
+}
+
+/* ======== Вход / регистрация ======== */
+function setAuthMode(mode) {
+  state.authMode = mode;
+  const isSignup = mode === "signup";
+  $("#authSub").textContent = isSignup
+    ? "Создайте аккаунт — архив будет только вашим"
+    : "Войдите, чтобы открыть свой архив";
+  $("#authSubmit").textContent = isSignup ? "Зарегистрироваться" : "Войти";
+  $("#authToggle").textContent = isSignup
+    ? "Уже есть аккаунт? Войти"
+    : "Нет аккаунта? Зарегистрироваться";
+  $("#authPassword").autocomplete = isSignup ? "new-password" : "current-password";
+  $("#authError").classList.add("hidden");
+  $("#authOk").classList.add("hidden");
+}
+$("#authToggle").addEventListener("click", () => {
+  setAuthMode(state.authMode === "signin" ? "signup" : "signin");
+});
+$("#authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("#authEmail").value.trim();
+  const password = $("#authPassword").value;
+  const errBox = $("#authError");
+  const okBox = $("#authOk");
+  errBox.classList.add("hidden");
+  okBox.classList.add("hidden");
+  if (!email || !password) {
+    errBox.textContent = "Введите почту и пароль.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+  const btn = $("#authSubmit");
+  btn.disabled = true;
+  btn.textContent = "Подождите…";
+  try {
+    if (state.authMode === "signup") {
+      const { data, error } = await sb.auth.signUp({ email, password });
+      if (error) throw error;
+      if (!data.session) {
+        okBox.textContent = "Аккаунт создан! Мы отправили письмо на " + email +
+          ". Откройте его и нажмите ссылку подтверждения, затем войдите здесь с паролем.";
+        okBox.classList.remove("hidden");
+        setAuthMode("signin");
+        $("#authEmail").value = email;
+        okBox.classList.remove("hidden");
+      }
+      // Если сессия сразу есть — onAuthStateChange откроет архив.
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+    }
+  } catch (err) {
+    errBox.textContent = friendlyError(err);
+    errBox.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = state.authMode === "signup" ? "Зарегистрироваться" : "Войти";
+  }
+});
+
+/* ======== Верхняя панель и навигация ======== */
+$$("#bottomNav .nav-btn").forEach(b => {
+  b.addEventListener("click", () => setView(b.dataset.view));
+});
+$("#searchInput").addEventListener("input", e => {
+  state.search = e.target.value;
+  render();
+});
+$("#filterClearBtn").addEventListener("click", () => {
+  state.filterCategoryId = null;
+  state.filterActorId = null;
+  render();
+});
+$("#addBtn").addEventListener("click", () => {
+  if (state.view === "categories" && !state.filterCategoryId) openCategoryForm(null);
+  else if (state.view === "actors" && !state.filterActorId) openActorForm(null);
+  else openItemForm(null);
+});
+$("#exportBtn").addEventListener("click", exportBackup);
+$("#menuBtn").addEventListener("click", openMenu);
+
+/* ======== Запуск: данные грузятся ТОЛЬКО после входа ======== */
+async function showApp(user) {
+  state.user = user;
+  $("#authScreen").classList.add("hidden");
+  $("#appScreen").classList.remove("hidden");
+  try {
+    await loadAll();
+  } catch (err) {
+    state.loading = false;
+    render();
+    toast(friendlyError(err), true);
+  }
+}
+function showAuth() {
+  state.user = null;
+  state.categories = []; state.actors = []; state.tags = []; state.items = [];
+  state.itemCategories = []; state.itemActors = []; state.itemTags = [];
+  state.signedUrls = {};
+  $("#appScreen").classList.add("hidden");
+  $("#authScreen").classList.remove("hidden");
+  setAuthMode("signin");
+}
+sb.auth.onAuthStateChange((event, session) => {
+  const user = session ? session.user : null;
+  if (user && (!state.user || state.user.id !== user.id)) {
+    showApp(user);
+  } else if (!user) {
+    showAuth();
+  }
+});
+(async function init() {
+  const { data } = await sb.auth.getSession();
+  if (data && data.session && data.session.user) {
+    showApp(data.session.user);
+  } else {
+    showAuth();
+  }
+})();
+</script>
 </body>
 </html>
-
