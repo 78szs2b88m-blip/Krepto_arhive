@@ -102,6 +102,11 @@ main{padding-top:16px}
   border:1px solid var(--line);color:var(--muted);max-width:100%;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap}
 .chip.actor{color:#bcd7ff;border-color:rgba(77,163,255,.4)}
+button.chip{cursor:pointer;font-family:inherit;color:var(--text)}
+button.chip.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:700}
+.hashtag-panel{margin:0 0 14px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.hashtag-title{font-size:13px;color:var(--muted);margin-bottom:8px}
+.hashtag-list{display:flex;flex-wrap:wrap;gap:6px}
 .card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
 .act{min-height:38px;padding:7px 11px;border-radius:10px;background:var(--card2);
   border:1px solid var(--line);font-size:13px;font-weight:600;display:inline-flex;
@@ -225,7 +230,7 @@ main{padding-top:16px}
       </div>
       <div class="search-row" id="searchRow">
         <span class="s-ico">🔍</span>
-        <input id="searchInput" type="search" placeholder="Поиск: название, актёр, тег…"
+        <input id="searchInput" type="search" placeholder="Поиск: название, актёр, #хэштег…"
                autocomplete="off" enterkeyhint="search">
       </div>
       <div id="filterBanner" class="filter-banner hidden">
@@ -261,7 +266,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, 
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 
-const DEFAULT_CATEGORIES = ["Фильмы", "Сериалы", "Видео", "Музыка", "Полезное"];
+const DEFAULT_CATEGORIES = ["Последние под конец 2026 г.", "Фильмы", "Сериалы", "Видео", "Музыка", "Полезное"];
 const CAT_COLORS = ["#ffb340", "#4da3ff", "#3ddc97", "#ff5d6c", "#b78bff", "#ff8a3d", "#4dd0d8"];
 
 const state = {
@@ -438,6 +443,13 @@ async function loadAll() {
    state.itemCategories, state.itemActors, state.itemTags] =
     results.map(r => r.data || []);
 
+  if (state.categories.length > 0 &&
+      !state.categories.some(c => c.name.trim().toLowerCase() === "последние под конец 2026 г.")) {
+    const { data } = await sb.from("categories")
+      .insert({ name: "Последние под конец 2026 г.", sort_order: 5, color: CAT_COLORS[0] })
+      .select("*").single();
+    if (data) state.categories = [data].concat(state.categories);
+  }
   if (state.categories.length === 0) {
     const rows = DEFAULT_CATEGORIES.map((name, i) => ({
       name, sort_order: (i + 1) * 10, color: CAT_COLORS[i % CAT_COLORS.length]
@@ -479,7 +491,7 @@ function visibleItems() {
   } else { // all
     list = list.filter(i => i.status !== "archived");
   }
-  const q = state.search.trim().toLowerCase();
+  const q = state.search.trim().toLowerCase().replace(/^#+/, "");
   if (q) {
     list = list.filter(i => {
       const hay = [
@@ -512,7 +524,8 @@ function itemCardHtml(item) {
     ? '<div class="rating">' + "★".repeat(item.rating) + "☆".repeat(5 - item.rating) + "</div>" : "";
   const chips = cats.map(c => '<span class="chip">🗂️ ' + escapeHtml(c.name) + "</span>").join("") +
     actors.map(a => '<span class="chip actor">⭐ ' + escapeHtml(a.name) + "</span>").join("") +
-    tags.map(t => '<span class="chip">#' + escapeHtml(t) + "</span>").join("");
+    tags.map(t => '<button type="button" class="chip" data-action="tag-search" data-id="' +
+      escapeHtml(t) + '">#' + escapeHtml(t) + "</button>").join("");
   const statusBtn = item.status === "inbox"
     ? '<button class="act" data-action="to-archive" data-id="' + item.id + '">✅ В архив</button>'
     : '<button class="act" data-action="to-inbox" data-id="' + item.id + '">📥 Во входящие</button>';
@@ -542,11 +555,28 @@ function itemCardHtml(item) {
       "</div>" +
     "</div></article>";
 }
+function hashtagPanelHtml() {
+  if (!state.tags.length) {
+    return '<div class="hashtag-panel"><div class="hashtag-title">#Хэштеги</div>' +
+      '<div class="hashtag-list"><span class="chip">Пока нет — добавьте #хэштег в карточке видео</span></div></div>';
+  }
+  const counts = {};
+  state.itemTags.forEach(r => { counts[r.tag_id] = (counts[r.tag_id] || 0) + 1; });
+  const active = state.search.trim().toLowerCase().replace(/^#+/, "");
+  const tags = state.tags.slice().sort((a, b) =>
+    (counts[b.id] || 0) - (counts[a.id] || 0) || a.name.localeCompare(b.name, "ru"));
+  return '<div class="hashtag-panel"><div class="hashtag-title">#Хэштеги — нажмите, чтобы найти видео</div>' +
+    '<div class="hashtag-list">' + tags.map(t =>
+      '<button type="button" class="chip' + (active === t.name.toLowerCase() ? " active" : "") +
+      '" data-action="tag-search" data-id="' + escapeHtml(t.name) + '">#' + escapeHtml(t.name) +
+      " · " + (counts[t.id] || 0) + "</button>").join("") + "</div></div>";
+}
 function itemsViewHtml(title, icon, emptyTitle, emptyText) {
   const list = visibleItems();
   const n = list.length;
   let html = '<div class="section-head"><h2>' + icon + " " + escapeHtml(title) + "</h2>" +
-    '<span class="count-badge">' + n + " " + plural(n, ["видео", "видео", "видео"]) + "</span></div>";
+    '<span class="count-badge">' + n + " " + plural(n, ["видео", "видео", "видео"]) + "</span></div>" +
+    hashtagPanelHtml();
   if (!state.hintDismissed && state.view === "inbox" && !state.filterCategoryId && !state.filterActorId) {
     html += '<div class="cloud-hint">☁️ <b>Можно заходить с любого телефона по этой же ссылке, почтой и паролем</b> — ' +
       'архив хранится в облаке. На iPhone: Safari → <b>«Поделиться» → «На экран „Домой“»</b>, и архив будет как приложение. ' +
@@ -804,9 +834,14 @@ function openItemForm(item) {
         'value="' + escapeHtml(isNew ? "" : (item.preview_url || "")) + '">' +
       '<label>Категории</label>' + checkChipsHtml(state.categories, selCats, "cats") +
       '<label>Актёры</label>' + checkChipsHtml(state.actors, selActors, "actors") +
-      '<label for="fTags">Теги (через запятую)</label>' +
-      '<input id="fTags" type="text" placeholder="например: комедия, 2024, любимое" value="' +
-        escapeHtml(isNew ? "" : itemTagNames(item.id).join(", ")) + '">' +
+      '<label for="fTags">#Хэштеги (через запятую)</label>' +
+      '<input id="fTags" type="text" placeholder="например: #любимое, #комедия, #2026" value="' +
+        escapeHtml(isNew ? "" : itemTagNames(item.id).map(t => "#" + t).join(", ")) + '">' +
+      (state.tags.length
+        ? '<div class="hashtag-list" style="margin-top:6px">' + state.tags.map(t =>
+            '<button type="button" class="chip" data-add-tag="' + escapeHtml(t.name) + '">#' +
+            escapeHtml(t.name) + "</button>").join("") + "</div>"
+        : "") +
       '<div class="row2"><div>' +
         '<label for="fStatus">Куда положить</label>' +
         '<select id="fStatus">' +
@@ -831,6 +866,17 @@ function openItemForm(item) {
     "</form>");
   const form = $("#itemForm");
   const picker = setupPhotoPicker(form, isNew ? null : item.preview_path);
+  form.addEventListener("click", e => {
+    const btn = e.target.closest("[data-add-tag]");
+    if (!btn) return;
+    const input = $("#fTags");
+    const tag = "#" + btn.dataset.addTag;
+    const parts = input.value.split(/[\s,]+/).filter(Boolean);
+    if (!parts.some(x => x.toLowerCase() === tag.toLowerCase())) {
+      input.value = parts.concat(tag).join(", ");
+    }
+    input.focus();
+  });
 
   // Автоподстановка названия и превью для YouTube при вставке ссылки
   $("#fUrl").addEventListener("change", async () => {
@@ -893,7 +939,9 @@ function openItemForm(item) {
       const catIds = $$('input[name="cats"]:checked', form).map(i => i.value);
       const actorIds = $$('input[name="actors"]:checked', form).map(i => i.value);
       const tagNames = Array.from(new Set(
-        $("#fTags").value.split(",").map(s => s.trim()).filter(Boolean)));
+        $("#fTags").value.split(/[\s,]+/)
+          .map(s => s.trim().replace(/^#+/, "").replace(/\s+/g, "_"))
+          .filter(Boolean)));
       await syncItemLinks(saved.id, catIds, actorIds, tagNames);
       if (photo.oldToDelete && photo.oldToDelete !== photo.path) {
         await deleteStoredPhoto(photo.oldToDelete);
@@ -1107,6 +1155,13 @@ async function reorder(itemId, dir) {
 }
 async function handleAction(action, id) {
   if (action === "dismiss-hint") { state.hintDismissed = true; render(); return; }
+  if (action === "tag-search") {
+    const current = state.search.trim().toLowerCase().replace(/^#+/, "");
+    state.search = current === String(id).toLowerCase() ? "" : "#" + id;
+    const input = $("#searchInput"); if (input) input.value = state.search;
+    state.filterCategoryId = null; state.filterActorId = null; state.view = "all";
+    render(); window.scrollTo({ top: 0 }); return;
+  }
   if (action === "add-category") { openCategoryForm(null); return; }
   if (action === "add-actor") { openActorForm(null); return; }
   if (action === "open-category") {
